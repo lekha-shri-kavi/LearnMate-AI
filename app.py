@@ -6,15 +6,7 @@ from dotenv import load_dotenv
 from google import genai
 
 # ==========================================
-# 1. LOAD API KEY
-# ==========================================
-
-load_dotenv()
-api_key = os.getenv("GEMINI_API_KEY")
-
-
-# ==========================================
-# 2. PAGE CONFIGURATION
+# 1. PAGE CONFIGURATION
 # ==========================================
 
 st.set_page_config(
@@ -24,6 +16,19 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
+# ==========================================
+# 2. GEMINI API CONFIGURATION
+# ==========================================
+
+load_dotenv()
+
+api_key = os.getenv("GEMINI_API_KEY")
+
+if not api_key:
+    try:
+        api_key = st.secrets["GEMINI_API_KEY"]
+    except Exception:
+        api_key = None
 
 # ==========================================
 # 3. SESSION STATE
@@ -32,103 +37,200 @@ st.set_page_config(
 if "chat_history" not in st.session_state:
     st.session_state.chat_history = []
 
-
 # ==========================================
-# 4. PROFESSIONAL UI DESIGN
+# 4. COMPLETE CSS DESIGN
 # ==========================================
 
 st.markdown("""
 <style>
 
-/* Main background */
+/* ==========================================
+   MAIN ANIMATED BACKGROUND
+========================================== */
+
 .stApp {
+    min-height: 100vh !important;
+
     background:
         radial-gradient(
-            circle at 10% 10%,
-            #34206b 0%,
-            transparent 35%
+            ellipse at 15% 20%,
+            rgba(124, 58, 237, 0.35),
+            transparent 45%
+        ),
+        radial-gradient(
+            ellipse at 85% 80%,
+            rgba(6, 182, 212, 0.28),
+            transparent 45%
         ),
         linear-gradient(
-            135deg,
-            #10172A,
-            #171638,
-            #28134E
-        );
+            120deg,
+            #080B1F,
+            #17113B,
+            #082B3D,
+            #101D3D,
+            #080B1F
+        ) !important;
 
-    color: #F8FAFC;
-}
+    background-size:
+        200% 200%,
+        200% 200%,
+        400% 400% !important;
 
-/* Main content */
-.main .block-container {
-    padding-top: 2.5rem;
-    padding-bottom: 3rem;
-    max-width: 1200px;
-}
+    animation: auroraMove 16s ease-in-out infinite !important;
 
-/* All normal text */
-.stApp p,
-.stApp label,
-.stApp li,
-.stApp .stMarkdown {
-    color: #F1F5F9;
-}
-
-/* Main headings */
-h1 {
-    color: #FFFFFF !important;
-    font-weight: 900 !important;
-    text-align: center;
-    letter-spacing: 1px;
-    text-shadow: 0 0 18px rgba(155, 93, 229, 0.65);
-}
-
-h2, h3 {
-    color: #C4B5FD !important;
-    font-weight: 800 !important;
-}
-
-/* Welcome banner */
-.hero {
-    background: linear-gradient(
-        120deg,
-        #5426A8,
-        #762CE8,
-        #087EA4
-    );
-    padding: 35px 20px;
-    border-radius: 22px;
-    text-align: center;
-    margin-bottom: 25px;
-    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
-}
-
-.hero h1 {
-    color: white !important;
-    font-size: 42px;
-    margin-bottom: 10px;
-}
-
-.hero p {
-    color: #F0F9FF !important;
-    font-size: 17px;
-    font-weight: 600;
-}
-
-/* Sidebar */
-section[data-testid="stSidebar"] {
-    background: linear-gradient(
-        180deg,
-        #11152D,
-        #241044,
-        #30145A
-    );
-    border-right: 1px solid #7048A8;
-}
-
-section[data-testid="stSidebar"] p,
-section[data-testid="stSidebar"] label {
     color: #F8FAFC !important;
-    font-weight: 600;
+}
+
+/* ==========================================
+   AURORA ANIMATION
+========================================== */
+
+@keyframes auroraMove {
+
+    0% {
+        background-position:
+            0% 0%,
+            100% 100%,
+            0% 50%;
+    }
+
+    25% {
+        background-position:
+            70% 20%,
+            30% 80%,
+            50% 50%;
+    }
+
+    50% {
+        background-position:
+            100% 100%,
+            0% 0%,
+            100% 50%;
+    }
+
+    75% {
+        background-position:
+            30% 80%,
+            70% 20%,
+            50% 50%;
+    }
+
+    100% {
+        background-position:
+            0% 0%,
+            100% 100%,
+            0% 50%;
+    }
+}
+
+/* ==========================================
+   FLOATING GLOW EFFECTS
+========================================== */
+
+.stApp::before {
+    content: "";
+
+    position: fixed;
+
+    width: 400px;
+    height: 400px;
+
+    top: 15%;
+    left: 5%;
+
+    border-radius: 50%;
+
+    background: rgba(139, 92, 246, 0.15);
+
+    filter: blur(100px);
+
+    pointer-events: none;
+
+    z-index: 0;
+
+    animation: floatingGlow 12s ease-in-out infinite alternate;
+}
+
+.stApp::after {
+    content: "";
+
+    position: fixed;
+
+    width: 450px;
+    height: 450px;
+
+    bottom: 5%;
+    right: 5%;
+
+    border-radius: 50%;
+
+    background: rgba(6, 182, 212, 0.15);
+
+    filter: blur(110px);
+
+    pointer-events: none;
+
+    z-index: 0;
+
+    animation: floatingGlow 15s ease-in-out infinite alternate-reverse;
+}
+
+@keyframes floatingGlow {
+
+    0% {
+        transform: translate(0, 0) scale(0.9);
+    }
+
+    50% {
+        transform: translate(100px, -70px) scale(1.2);
+    }
+
+    100% {
+        transform: translate(-60px, 100px) scale(1);
+    }
+}
+
+/* ==========================================
+   STREAMLIT TRANSPARENCY
+========================================== */
+
+[data-testid="stAppViewContainer"],
+[data-testid="stMain"],
+[data-testid="stHeader"],
+.main {
+    background: transparent !important;
+}
+
+[data-testid="stMain"] {
+    position: relative;
+    z-index: 1;
+}
+
+.main .block-container {
+    max-width: 1200px;
+
+    padding-top: 2rem;
+    padding-bottom: 3rem;
+
+    position: relative;
+    z-index: 2;
+}
+
+/* ==========================================
+   SIDEBAR
+========================================== */
+
+section[data-testid="stSidebar"] {
+    background: rgba(8, 14, 32, 0.94) !important;
+
+    border-right: 1px solid rgba(167, 139, 250, 0.3);
+
+    position: relative;
+    z-index: 3;
+}
+
+section[data-testid="stSidebar"] > div {
+    background: transparent !important;
 }
 
 section[data-testid="stSidebar"] h1,
@@ -138,85 +240,255 @@ section[data-testid="stSidebar"] h3 {
     font-weight: 900 !important;
 }
 
-/* Input boxes */
-.stTextArea textarea,
-.stTextInput input {
-    background-color: #F8FAFC !important;
-    color: #172033 !important;
-    border: 2px solid #9B5DE5 !important;
-    border-radius: 12px !important;
-    font-weight: 600 !important;
+section[data-testid="stSidebar"] p,
+section[data-testid="stSidebar"] label,
+section[data-testid="stSidebar"] span {
+    color: #E2E8F0 !important;
 }
 
-.stTextArea textarea::placeholder {
-    color: #64748B !important;
-}
+/* ==========================================
+   SIDEBAR INFORMATION CARD
+========================================== */
 
-/* Dropdown */
-.stSelectbox div[data-baseweb="select"] > div {
-    background-color: #F8FAFC !important;
-    color: #172033 !important;
-    border-radius: 10px !important;
-    font-weight: 700 !important;
-}
+.sidebar-card {
+    padding: 20px;
 
-/* Buttons */
-.stButton > button {
+    border-radius: 16px;
+
     background: linear-gradient(
-        90deg,
-        #7B2FF7,
-        #00B4D8
-    ) !important;
+        135deg,
+        rgba(124, 58, 237, 0.20),
+        rgba(8, 145, 178, 0.15)
+    );
+
+    border: 1px solid rgba(167, 139, 250, 0.35);
 
     color: #FFFFFF !important;
-    border: none !important;
-    border-radius: 12px !important;
-    font-weight: 900 !important;
-    min-height: 45px;
-    box-shadow: 0 4px 15px rgba(123, 47, 247, 0.35);
-    transition: 0.3s;
+
+    font-size: 14px;
+    line-height: 1.8;
+
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
 }
 
-.stButton > button:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 6px 22px rgba(0, 180, 216, 0.5);
-    border: 1px solid #FFFFFF !important;
+.sidebar-card p {
+    color: #FFFFFF !important;
+    margin: 0;
 }
 
-/* Download button */
-.stDownloadButton > button {
-    background: linear-gradient(
-        90deg,
-        #0891B2,
-        #7B2FF7
-    ) !important;
-    color: white !important;
-    font-weight: 900 !important;
-    border-radius: 12px !important;
+section[data-testid="stSidebar"] hr {
+    border-color: rgba(148, 163, 184, 0.2) !important;
 }
 
-/* Expander */
-.streamlit-expanderHeader {
+/* ==========================================
+   GENERAL TEXT
+========================================== */
+
+.stApp p,
+.stApp label,
+.stApp li {
+    color: #E2E8F0;
+}
+
+h1, h2, h3 {
     color: #FFFFFF !important;
     font-weight: 800 !important;
 }
 
-/* Dividers */
-hr {
-    border-color: #7650A8 !important;
+h2 {
+    color: #C4B5FD !important;
 }
 
-/* Alerts */
+/* ==========================================
+   INPUT BOXES
+========================================== */
+
+.stTextArea textarea,
+.stTextInput input {
+    background: rgba(15, 23, 42, 0.95) !important;
+
+    color: #FFFFFF !important;
+
+    border: 1px solid #475569 !important;
+
+    border-radius: 13px !important;
+
+    font-size: 15px !important;
+
+    transition: all 0.3s ease;
+}
+
+.stTextArea textarea::placeholder,
+.stTextInput input::placeholder {
+    color: #94A3B8 !important;
+    opacity: 1 !important;
+}
+
+.stTextArea textarea:focus,
+.stTextInput input:focus {
+    border: 1px solid #A78BFA !important;
+
+    box-shadow:
+        0 0 15px rgba(139, 92, 246, 0.35) !important;
+}
+
+/* ==========================================
+   DROPDOWN
+========================================== */
+
+.stSelectbox div[data-baseweb="select"] > div {
+    background: #111C33 !important;
+
+    border: 1px solid #475569 !important;
+
+    border-radius: 12px !important;
+}
+
+.stSelectbox div[data-baseweb="select"] span {
+    color: #FFFFFF !important;
+}
+
+div[data-baseweb="popover"],
+div[data-baseweb="menu"] {
+    background: #111C33 !important;
+}
+
+div[data-baseweb="menu"] li {
+    color: #FFFFFF !important;
+}
+
+/* ==========================================
+   BUTTONS
+========================================== */
+
+.stButton > button {
+    background: linear-gradient(
+        100deg,
+        #7C3AED,
+        #4F46E5,
+        #0891B2
+    ) !important;
+
+    background-size: 200% 200% !important;
+
+    color: #FFFFFF !important;
+
+    border: 1px solid rgba(255, 255, 255, 0.2) !important;
+
+    border-radius: 13px !important;
+
+    min-height: 48px;
+
+    font-size: 15px !important;
+
+    font-weight: 800 !important;
+
+    box-shadow:
+        0 5px 20px rgba(79, 70, 229, 0.25);
+
+    transition: all 0.3s ease !important;
+}
+
+.stButton > button:hover {
+    transform: translateY(-3px);
+
+    background-position: 100% 50% !important;
+
+    border-color: #67E8F9 !important;
+
+    box-shadow:
+        0 8px 25px rgba(6, 182, 212, 0.35);
+}
+
+/* ==========================================
+   DOWNLOAD BUTTON
+========================================== */
+
+.stDownloadButton > button {
+    background: linear-gradient(
+        100deg,
+        #0891B2,
+        #6366F1
+    ) !important;
+
+    color: #FFFFFF !important;
+
+    border-radius: 13px !important;
+
+    font-weight: 800 !important;
+
+    transition: all 0.3s ease;
+}
+
+.stDownloadButton > button:hover {
+    transform: translateY(-3px);
+}
+
+/* ==========================================
+   ALERT BOX
+========================================== */
+
 .stAlert {
-    border-radius: 12px;
+    background: rgba(30, 41, 75, 0.95) !important;
+
+    border: 1px solid rgba(139, 92, 246, 0.35) !important;
+
+    border-radius: 14px !important;
 }
 
-/* Footer */
-.footer {
-    text-align: center;
-    color: #CBD5E1;
-    font-weight: 600;
-    padding: 20px;
+.stAlert p,
+.stAlert span {
+    color: #FFFFFF !important;
+}
+
+/* ==========================================
+   EXPANDER
+========================================== */
+
+[data-testid="stExpander"] {
+    background: rgba(15, 23, 42, 0.7) !important;
+
+    border: 1px solid rgba(139, 92, 246, 0.3) !important;
+
+    border-radius: 12px !important;
+}
+
+[data-testid="stExpander"] summary {
+    color: #FFFFFF !important;
+}
+
+/* ==========================================
+   DIVIDER
+========================================== */
+
+hr {
+    border-color: rgba(148, 163, 184, 0.2) !important;
+}
+
+/* ==========================================
+   RESPONSIVE DESIGN
+========================================== */
+
+@media (max-width: 768px) {
+
+    .main .block-container {
+        padding-top: 1rem;
+    }
+
+}
+
+/* ==========================================
+   ACCESSIBILITY
+========================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .stApp,
+    .stApp::before,
+    .stApp::after {
+        animation: none !important;
+    }
+
 }
 
 </style>
@@ -235,16 +507,22 @@ st.sidebar.markdown(
 
 st.sidebar.markdown("---")
 
-st.sidebar.info(
-    "Choose a study feature, enter your topic "
-    "and generate learning materials!"
-)
+st.sidebar.markdown("""
+<div class="sidebar-card">
+    ✨ Choose a study feature, enter your topic
+    and generate learning materials!
+</div>
+""", unsafe_allow_html=True)
 
 st.sidebar.markdown("---")
 
 st.sidebar.markdown("### 🕘 Chat History")
 
-if st.sidebar.button("🗑️ Clear History", use_container_width=True):
+if st.sidebar.button(
+    "🗑️ Clear History",
+    use_container_width=True
+):
+
     st.session_state.chat_history = []
     st.rerun()
 
@@ -264,20 +542,7 @@ else:
 
 
 # ==========================================
-# 6. WELCOME BANNER
-# ==========================================
-
-st.markdown("""
-<div class="hero">
-    <h1>📚 LearnMate AI</h1>
-    <p>Your Personal AI Study Assistant</p>
-    <p>✨ Learn Smarter | Prepare Better | Achieve More 🚀</p>
-</div>
-""", unsafe_allow_html=True)
-
-
-# ==========================================
-# 7. STUDY INPUT
+# 6. STUDY INPUT
 # ==========================================
 
 st.markdown("## 🎯 Start Learning")
@@ -290,7 +555,7 @@ topic = st.text_area(
 
 
 # ==========================================
-# 8. LANGUAGE SELECTION
+# 7. LANGUAGE SELECTION
 # ==========================================
 
 language = st.selectbox(
@@ -300,7 +565,7 @@ language = st.selectbox(
 
 
 # ==========================================
-# 9. STUDY FEATURE
+# 8. STUDY FEATURE
 # ==========================================
 
 study_option = st.selectbox(
@@ -316,7 +581,7 @@ study_option = st.selectbox(
 
 
 # ==========================================
-# 10. GENERATE STUDY MATERIAL
+# 9. GENERATE STUDY MATERIAL
 # ==========================================
 
 if st.button(
@@ -328,12 +593,14 @@ if st.button(
 
         st.error(
             "Gemini API key not found. "
-            "Please check your .env file."
+            "Please check your environment variables or Streamlit Secrets."
         )
 
     elif not topic.strip():
 
-        st.warning("Please enter a topic before generating.")
+        st.warning(
+            "Please enter a topic before generating."
+        )
 
     else:
 
@@ -341,7 +608,8 @@ if st.button(
 
             client = genai.Client(api_key=api_key)
 
-            # Short Notes
+            # SHORT NOTES
+
             if study_option == "Short Notes":
 
                 prompt = f"""
@@ -357,7 +625,8 @@ if st.button(
                 Topic: {topic}
                 """
 
-            # Quiz Generator
+            # QUIZ GENERATOR
+
             elif study_option == "Quiz Generator":
 
                 prompt = f"""
@@ -375,7 +644,8 @@ if st.button(
                 Topic: {topic}
                 """
 
-            # 2-Mark Questions
+            # 2-MARK QUESTIONS
+
             elif study_option == "2-Mark Questions":
 
                 prompt = f"""
@@ -393,7 +663,8 @@ if st.button(
                 Topic: {topic}
                 """
 
-            # 16-Mark Questions
+            # 16-MARK QUESTIONS
+
             elif study_option == "16-Mark Questions":
 
                 prompt = f"""
@@ -410,13 +681,14 @@ if st.button(
                 5. Suitable examples
                 6. Conclusion
 
-                Make the answers suitable for university examinations.
+                Make answers suitable for university examinations.
                 Include diagrams or flowcharts in text form where useful.
 
                 Topic: {topic}
                 """
 
-            # Detailed Explanation
+            # DETAILED EXPLANATION
+
             else:
 
                 prompt = f"""
@@ -432,7 +704,8 @@ if st.button(
                 Topic: {topic}
                 """
 
-            # Generate response
+            # GENERATE RESPONSE
+
             with st.spinner(
                 "🤖 LearnMate AI is preparing your study material..."
             ):
@@ -442,22 +715,22 @@ if st.button(
                     contents=prompt
                 )
 
-            # Check response
             if response.text:
 
                 answer = response.text
 
-                st.success("Study material generated successfully!")
+                st.success(
+                    "Study material generated successfully!"
+                )
 
                 st.markdown("---")
 
-                st.markdown(
-                    f"## 📖 {study_option}"
-                )
+                st.markdown(f"## 📖 {study_option}")
 
                 st.markdown(answer)
 
-                # Download
+                # DOWNLOAD
+
                 st.download_button(
                     label="📥 Download Study Material",
                     data=answer,
@@ -465,7 +738,8 @@ if st.button(
                     mime="text/plain"
                 )
 
-                # Save chat history
+                # SAVE CHAT HISTORY
+
                 st.session_state.chat_history.append({
                     "topic": topic,
                     "answer": answer,
@@ -478,11 +752,9 @@ if st.button(
             else:
 
                 st.warning(
-                    "No content was generated. "
-                    "Please try another topic."
+                    "No content was generated. Please try another topic."
                 )
 
-        # Error handling
         except Exception as e:
 
             error_message = str(e).lower()
@@ -496,7 +768,7 @@ if st.button(
 
                 st.error(
                     "Invalid or unauthorized API key. "
-                    "Please check your .env file."
+                    "Please check your API key settings."
                 )
 
             elif (
@@ -505,8 +777,7 @@ if st.button(
             ):
 
                 st.warning(
-                    "API usage limit reached. "
-                    "Please try again later."
+                    "API usage limit reached. Please try again later."
                 )
 
             elif (
@@ -516,8 +787,7 @@ if st.button(
             ):
 
                 st.error(
-                    "Internet connection problem. "
-                    "Please check your network."
+                    "Internet connection problem. Please check your network."
                 )
 
             else:
@@ -527,17 +797,3 @@ if st.button(
                 )
 
                 st.caption(f"Technical details: {e}")
-
-
-# ==========================================
-# 11. FOOTER
-# ==========================================
-
-st.markdown("---")
-
-st.markdown("""
-<div class="footer">
-    📚 LearnMate AI |
-    Made with ❤️ using Python, Streamlit and Google Gemini
-</div>
-""", unsafe_allow_html=True)
